@@ -1,0 +1,14 @@
+Tautan Repository Kriteria 1 (Eksperimen):
+https://github.com/rizkyhaksono/Eksperimen_SML_rizkyhaksono
+
+Struktur:
+Eksperimen_SML_rizkyhaksono
+├── .github/workflows/preprocessing.yml   (Advanced: preprocessing otomatis via GitHub Actions)
+├── telco_raw.csv
+└── preprocessing
+    ├── Eksperimen_rizkyhaksono.ipynb
+    ├── automate_rizkyhaksono.py
+    └── telco_preprocessing/   (telco_train.csv, telco_test.csv, scaler.pkl, columns.json)
+
+Catatan: pastikan repository berstatus PUBLIC dan workflow GitHub Actions sudah
+berhasil dijalankan minimal satu kali tanpa error.

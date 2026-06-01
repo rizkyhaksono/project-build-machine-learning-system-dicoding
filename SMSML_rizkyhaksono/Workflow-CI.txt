@@ -1,0 +1,14 @@
+Tautan Repository Kriteria 3 (Workflow CI):
+https://github.com/rizkyhaksono/Workflow-CI
+
+Tautan Docker Hub (hasil build-docker pada CI):
+https://hub.docker.com/r/rizkyhaksono/telco-churn-model
+
+Struktur:
+Workflow-CI
+├── .github/workflows/ci.yml
+└── MLProject
+    ├── modelling.py
+    ├── conda.yaml
+    ├── MLProject
+    └── telco_preprocessing/   (telco_train.csv, telco_test.csv, columns.json)

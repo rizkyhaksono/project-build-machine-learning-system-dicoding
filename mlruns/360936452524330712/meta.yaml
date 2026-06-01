@@ -1,0 +1,6 @@
+artifact_location: mlflow-artifacts:/360936452524330712
+creation_time: 1780214757491
+experiment_id: '360936452524330712'
+last_update_time: 1780214757491
+lifecycle_stage: active
+name: Telco Churn - Basic (autolog)

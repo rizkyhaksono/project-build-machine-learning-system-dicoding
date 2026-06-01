@@ -1,0 +1,14 @@
+global:
+  scrape_interval: 5s
+  evaluation_interval: 5s
+
+scrape_configs:
+  # Exporter custom untuk model Telco Churn (>=12 metrik)
+  - job_name: "telco_churn_exporter"
+    static_configs:
+      - targets: ["exporter:8000"]
+
+  # Prometheus memantau dirinya sendiri
+  - job_name: "prometheus"
+    static_configs:
+      - targets: ["localhost:9090"]

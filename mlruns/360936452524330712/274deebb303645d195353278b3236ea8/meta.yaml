@@ -1,0 +1,15 @@
+artifact_uri: mlflow-artifacts:/360936452524330712/274deebb303645d195353278b3236ea8/artifacts
+end_time: 1780215298087
+entry_point_name: ''
+experiment_id: '360936452524330712'
+lifecycle_stage: active
+run_id: 274deebb303645d195353278b3236ea8
+run_name: random_forest_autolog
+run_uuid: 274deebb303645d195353278b3236ea8
+source_name: ''
+source_type: 4
+source_version: ''
+start_time: 1780215291029
+status: 3
+tags: []
+user_id: sarana3

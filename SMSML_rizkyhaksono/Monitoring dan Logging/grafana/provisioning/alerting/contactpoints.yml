@@ -1,0 +1,15 @@
+apiVersion: 1
+
+contactPoints:
+  - orgId: 1
+    name: telco-email
+    receivers:
+      - uid: telco_email_receiver
+        type: email
+        settings:
+          addresses: admin@example.com
+          singleEmail: false
+
+# Catatan: untuk menangkap "Bukti notifikasi", buka Grafana
+# (Alerting -> Contact points -> telco-email -> Test) lalu screenshot.
+# Ganti `addresses` dengan email Anda, atau ganti tipe ke Telegram/Slack jika ingin.

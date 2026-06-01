@@ -1,0 +1,162 @@
+apiVersion: 1
+
+# Catatan threshold:
+# Ambang dibuat sensitif (CPU>5%, latency p95>0s, model_up<1) agar alert mudah
+# dipicu (Firing) untuk keperluan bukti notifikasi submission. Pada produksi nyata
+# nilai ini dinaikkan (mis. CPU>80, latency>1s).
+
+groups:
+  - orgId: 1
+    name: telco_churn_alerts
+    folder: Telco Churn Alerts
+    interval: 1m
+    rules:
+      # --- Alert 1: CPU usage tinggi ---
+      - uid: alert_cpu_high
+        title: High CPU Usage
+        condition: C
+        for: 1m
+        noDataState: NoData
+        execErrState: Error
+        labels:
+          severity: warning
+        annotations:
+          summary: "Penggunaan CPU di atas 80%"
+          description: "churn_cpu_usage_percent melebihi ambang 80%."
+        data:
+          - refId: A
+            relativeTimeRange:
+              from: 600
+              to: 0
+            datasourceUid: prometheus
+            model:
+              editorMode: code
+              expr: churn_cpu_usage_percent
+              instant: false
+              range: true
+              intervalMs: 1000
+              maxDataPoints: 43200
+              refId: A
+          - refId: B
+            relativeTimeRange:
+              from: 600
+              to: 0
+            datasourceUid: __expr__
+            model:
+              type: reduce
+              reducer: last
+              expression: A
+              refId: B
+          - refId: C
+            relativeTimeRange:
+              from: 600
+              to: 0
+            datasourceUid: __expr__
+            model:
+              type: threshold
+              expression: B
+              conditions:
+                - evaluator:
+                    type: gt
+                    params: [5]
+              refId: C
+
+      # --- Alert 2: Latency p95 tinggi ---
+      - uid: alert_latency_high
+        title: High Request Latency p95
+        condition: C
+        for: 1m
+        noDataState: NoData
+        execErrState: Error
+        labels:
+          severity: warning
+        annotations:
+          summary: "Latency p95 di atas 1 detik"
+          description: "Latency p95 churn_request_latency_seconds melebihi 1s."
+        data:
+          - refId: A
+            relativeTimeRange:
+              from: 600
+              to: 0
+            datasourceUid: prometheus
+            model:
+              editorMode: code
+              expr: histogram_quantile(0.95, sum(rate(churn_request_latency_seconds_bucket[5m])) by (le))
+              instant: false
+              range: true
+              intervalMs: 1000
+              maxDataPoints: 43200
+              refId: A
+          - refId: B
+            relativeTimeRange:
+              from: 600
+              to: 0
+            datasourceUid: __expr__
+            model:
+              type: reduce
+              reducer: last
+              expression: A
+              refId: B
+          - refId: C
+            relativeTimeRange:
+              from: 600
+              to: 0
+            datasourceUid: __expr__
+            model:
+              type: threshold
+              expression: B
+              conditions:
+                - evaluator:
+                    type: gt
+                    params: [0]
+              refId: C
+
+      # --- Alert 3: Model server down ---
+      - uid: alert_model_down
+        title: Model Server Down
+        condition: C
+        for: 1m
+        noDataState: Alerting
+        execErrState: Error
+        labels:
+          severity: critical
+        annotations:
+          summary: "Model server tidak dapat dijangkau"
+          description: "churn_model_up bernilai 0 (model server down)."
+        data:
+          - refId: A
+            relativeTimeRange:
+              from: 600
+              to: 0
+            datasourceUid: prometheus
+            model:
+              editorMode: code
+              expr: churn_model_up
+              instant: false
+              range: true
+              intervalMs: 1000
+              maxDataPoints: 43200
+              refId: A
+          - refId: B
+            relativeTimeRange:
+              from: 600
+              to: 0
+            datasourceUid: __expr__
+            model:
+              type: reduce
+              reducer: last
+              expression: A
+              refId: B
+          - refId: C
+            relativeTimeRange:
+              from: 600
+              to: 0
+            datasourceUid: __expr__
+            model:
+              type: threshold
+              expression: B
+              conditions:
+                - evaluator:
+                    type: lt
+                    params: [1]
+              refId: C

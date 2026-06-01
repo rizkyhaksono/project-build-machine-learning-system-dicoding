@@ -1,0 +1,46 @@
+# Stack monitoring: exporter (metrik model) + Prometheus + Grafana.
+# Jalankan: docker compose up -d
+# Model di-serve terpisah pada host port 5005 (mlflow serve / docker image).
+
+services:
+  exporter:
+    build:
+      context: .
+      dockerfile: Dockerfile.exporter
+    container_name: telco-exporter
+    ports:
+      # Host 8001 -> container 8000 (host 8000 sering dipakai layanan lain spt Portainer).
+      # Prometheus tetap scrape "exporter:8000" lewat jaringan compose (tak terpengaruh).
+      - "8001:8000"
+    environment:
+      - MODEL_URL=http://host.docker.internal:5005/invocations
+      - EXPORTER_PORT=8000
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+    restart: unless-stopped
+
+  prometheus:
+    image: prom/prometheus:latest
+    container_name: telco-prometheus
+    ports:
+      - "9090:9090"
+    volumes:
+      - ./2.prometheus.yml:/etc/prometheus/prometheus.yml:ro
+    depends_on:
+      - exporter
+    restart: unless-stopped
+
+  grafana:
+    image: grafana/grafana:latest
+    container_name: telco-grafana
+    ports:
+      - "3000:3000"
+    environment:
+      - GF_SECURITY_ADMIN_USER=admin
+      - GF_SECURITY_ADMIN_PASSWORD=admin
+      - GF_USERS_ALLOW_SIGN_UP=false
+    volumes:
+      - ./grafana/provisioning:/etc/grafana/provisioning:ro
+    depends_on:
+      - prometheus
+    restart: unless-stopped
